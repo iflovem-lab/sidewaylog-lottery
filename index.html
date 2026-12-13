@@ -186,6 +186,104 @@ footer ul{margin:0 0 12px;padding-left:18px}
 footer li{margin:3px 0}
 footer p{margin:6px 0}
 footer a{color:var(--accent);font-weight:700;text-decoration:none;padding:4px 0;display:inline-block}
+
+/* ===== 手を入れた動き：目的のあるものだけ、控えめに =====
+   フェードイン / スライドアップ / ポップイン / バウンス / パルス /
+   スケルトン / ティッカー / クロスフェード。全部 reduced-motion で止まる。 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
+@keyframes urgentGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,47,59,0)}50%{box-shadow:0 0 0 3px rgba(198,47,59,.22)}}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes lineDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes crossFade{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ヒーローは開いた時だけ、一度だけ静かに入る */
+.hero .kicker{animation:fadeUp .5s ease-out both}
+.hero .kicker::before{transform-origin:left;animation:lineDraw .7s .15s cubic-bezier(.22,1,.36,1) both}
+.hero h1{animation:fadeUp .55s .07s ease-out both}
+.hero p.lead{animation:fadeUp .55s .15s ease-out both}
+.hero .meta{animation:fadeUp .55s .23s ease-out both}
+
+/* 本日締切ティッカー：締切が今日の時だけ出る細い帯 */
+.ticker{display:none;margin:0 -14px;background:var(--red);color:#fff;overflow:hidden;
+min-height:36px;align-items:stretch;text-align:left;border:0;padding:0;width:calc(100% + 28px)}
+.ticker.show{display:flex}
+.ticker .tlabel{flex:none;display:flex;align-items:center;gap:7px;padding:0 13px;
+font-size:12px;font-weight:800;letter-spacing:.06em;background:rgba(0,0,0,.18);white-space:nowrap}
+.ticker .tlabel i{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;
+animation:pulseDot 1.6s ease-in-out infinite}
+.ticker .tview{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
+mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.ticker .ttrack{display:flex;flex:none;white-space:nowrap;will-change:transform;
+animation:tickerScroll linear infinite}
+.ticker:hover .ttrack,.ticker:focus-visible .ttrack{animation-play-state:paused}
+.ticker .titem{display:inline-flex;align-items:baseline;gap:8px;padding:0 26px 0 0;
+font-size:12.5px;font-weight:700}
+.ticker .titem b{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.22);
+border-radius:5px;padding:1px 6px;font-size:11.5px}
+.ticker .titem::after{content:"◆";font-size:8px;opacity:.65;margin-left:18px;align-self:center}
+@media (prefers-color-scheme: dark){.ticker{background:#8e1f2b}}
+
+/* 押下の小さなバウンス（全ボタン共通、行き過ぎない） */
+.summary button,.tabs button,.subtabs button,.areas button,.pr a.btn,.card a.go{
+transition:transform .16s cubic-bezier(.34,1.56,.64,1),background-color .18s ease,
+color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.summary button:active,.tabs button:active,.subtabs button:active,
+.areas button:active,.pr a.btn:active,.card a.go:active{transform:scale(.955)}
+button:focus-visible,a:focus-visible,input:focus-visible{
+outline:2.5px solid var(--accent);outline-offset:2px}
+
+/* サマリー：本日締切タイルだけ脈打つ点とポップ */
+.summary button.today .cap::before{content:"";display:inline-block;width:7px;height:7px;
+border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px;
+animation:pulseDot 1.6s ease-in-out infinite}
+.summary button.pop{animation:popIn .45s cubic-bezier(.34,1.56,.64,1) backwards}
+
+/* 絞り込みバー：スクロールしたら影で浮く。サブタブはスライドダウン */
+.controls{transition:box-shadow .25s ease}
+.controls.scrolled{box-shadow:0 10px 18px -14px rgba(22,32,58,.45)}
+.subtabs.show{animation:fadeUp .28s ease-out backwards}
+.search input{transition:border-color .18s ease,box-shadow .18s ease}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(228,87,46,.18);outline:none}
+
+/* カード：切替時だけ段差スライドアップ（毎分の再描画では動かさない） */
+#list.crossfade{animation:crossFade .3s ease-out backwards}
+article.card.enter{animation:fadeUp .42s cubic-bezier(.22,1,.36,1) backwards}
+article.card.urgent3{animation:urgentGlow 2.6s ease-in-out infinite}
+article.card.enter.urgent3{animation:fadeUp .42s cubic-bezier(.22,1,.36,1) backwards,
+urgentGlow 2.6s .5s ease-in-out infinite}
+@media (hover:hover){
+article.card{transition:transform .2s ease,box-shadow .2s ease}
+article.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(22,32,58,.35)}
+.card a.go .arr{display:inline-block;transition:transform .18s ease}
+.card a.go:hover .arr{transform:translateX(3px)}
+}
+.group-head .badge.pop{animation:popIn .4s cubic-bezier(.34,1.56,.64,1) backwards}
+.group-head.urgent .badge::before{content:"";display:inline-block;width:6px;height:6px;
+border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;
+animation:pulseDot 1.6s ease-in-out infinite}
+.deadline-banner .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+background:#fff;margin-right:7px;vertical-align:1px;animation:pulseDot 1.6s ease-in-out infinite}
+.empty.pop{animation:popIn .38s cubic-bezier(.34,1.56,.64,1) backwards}
+
+/* 画像：読み込み中はスケルトンの光、届いたらフェードイン */
+.thumb.has-img::after{content:"";position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+background-size:220% 100%;animation:shimmer 1.5s linear infinite}
+.thumb.has-img.done::after{display:none}
+.thumb img{opacity:0;transition:opacity .45s ease}
+.thumb img.loaded{opacity:1}
+
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{animation:none !important;transition:none !important}
+.ticker .ttrack{flex-wrap:wrap;white-space:normal}
+.ticker .titem{padding:5px 14px 5px 0}
+.ticker .tview{-webkit-mask-image:none;mask-image:none}
+.thumb img{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -195,10 +293,12 @@ footer a{color:var(--accent);font-weight:700;text-decoration:none;padding:4px 0;
 <h1>遠回り<span class="thin">抽選まとめ</span></h1>
 <p class="lead">定価で買える機会を、公式告知だけで。</p>
 <div class="meta">
-<span>最終確認<b>2026年12月12日 09:12</b></span>
+<span>最終確認<b>2026年12月13日 09:12</b></span>
 <span>掲載<b><span id="totalCount">–</span> 件</b></span>
 </div>
 </header>
+
+<button type="button" class="ticker" id="ticker" aria-label="本日締切の抽選だけを表示"></button>
 
 <nav class="summary" id="summary" aria-label="締切で絞り込み"></nav>
 
@@ -280,6 +380,14 @@ note:"結果発表は12/16まで、購入は12/19〜12/21に申込店舗で。",
 labels:["LivePocket申込","店舗ごとに申込","店頭受取"],
 src:"出典：LivePocket GIRAFULL公式販売元ページ（12/12確認）",
 url:"https://livepocket.jp/p/puf0p"},
+{genre:"card", sub:"onepiece", genreLabel:"ワンピース", area:"大阪府・大阪市（梅田店・あべの店ほか全国10店で店舗ごとに受付）", prefs:["大阪府"], title:"ワンピースカード スタートデッキ ST-37・ST-38 抽選（麦わらストア）",
+shop:"麦わらストア（梅田店・あべの店ほか全国10店）", price:"各1,430円（税込）",
+start:"2026-12-11T00:00+09:00", deadline:"2026-12-13T23:59+09:00",
+period:"12/11(金) 0:00 〜 12/13(日) 23:59",
+note:"対象はスタートデッキ 砂漠の王女と海賊たち【ST-37】／バロックワークス【ST-38】。結果発表は12/14〜12/16、店頭購入期間は12/19〜12/26。発売前に定価で確保できる店頭抽選で、大阪は梅田・あべのの2店が対象です。",
+labels:["LivePocket申込","1人1応募","店頭受取","購入期間内に来店できる方のみ"],
+src:"出典：LivePocket 麦わらストア梅田店 公式受付ページ（販売元：株式会社ムービック）（12/13確認）",
+url:"https://livepocket.jp/e/nhl1u"},
 {genre:"card", sub:"poke", genreLabel:"ポケカ", area:"全国・オンライン", nationwide:true, title:"ポケモンカード MEGA 拡張パック「ハドウシーカー」ほか抽選",
 shop:"楽天ブックス", price:"各商品ページの表示価格",
 start:"2026-12-11T10:00+09:00", deadline:"2026-12-14T09:59+09:00",
@@ -651,10 +759,12 @@ function thumbHtml(it){
 var icon = GENRE_ICONS[it.genre] || GENRE_ICONS.card;
 var ph = '<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg>'
 + '<span>'+esc(it.genreLabel)+'</span></div>';
-var img = it.img? '<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'の商品画像" loading="lazy" onerror="this.remove()">': "";
-return '<div class="thumb">'+ph+img+'</div>';
+var img = it.img? '<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'の商品画像" loading="lazy" '
++ 'onload="this.classList.add(\'loaded\');this.parentNode.classList.add(\'done\')" '
++ 'onerror="this.parentNode.classList.add(\'done\');this.remove()">': "";
+return '<div class="thumb'+(it.img?' has-img':'')+'">'+ph+img+'</div>';
 }
-function cardHtml(it, now){
+function cardHtml(it, now, idx, animate){
 var st = statusOf(it, now), rem = remainText(it, now);
 var dd = deadlineDayDiff(it, now);
 var msLeft = it.deadline? new Date(it.deadline)-now: null;
@@ -662,7 +772,8 @@ var banner = "";
 if(dd === 0 || dd === 1){
 var cls = dd===1? "tomorrow": (msLeft <= 3600*1000? "soon1": (msLeft <= 3*3600*1000? "soon3": "today"));
 var head = (dd===0? "本日締切！": "明日締切") + (rem? " "+rem.replace("締切まで ",""): "");
-banner = '<div class="deadline-banner '+cls+'"><span>'+esc(head)+'</span>'
+banner = '<div class="deadline-banner '+cls+'"><span>'
++ (dd===0? '<span class="dot" aria-hidden="true"></span>': "") + esc(head)+'</span>'
 + '<span class="when">'+esc(deadlineLabel(it))+'</span></div>';
 }
 var labels = (it.labels||[]).map(function(l){
@@ -670,11 +781,14 @@ var warn = it.warnLabels && it.warnLabels.indexOf(l)!== -1;
 var cls = l==="RT抽選" ? ' class="rt"' : (warn?' class="warn"':'');
 return '<span'+cls+'>'+esc(l)+'</span>';
 }).join("");
-var go = it.url? '<a class="go" href="'+esc(it.url)+'" target="_blank" rel="noopener">公式ページへ →</a>': "";
+var go = it.url? '<a class="go" href="'+esc(it.url)+'" target="_blank" rel="noopener">公式ページへ <span class="arr" aria-hidden="true">→</span></a>': "";
 var pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 var areaChip = it.area? '<span class="area'+(it.nationwide?' nationwide':'')+'">'+pin+esc(it.area)+'</span>': "";
 var showRem = rem && dd!== 0 && dd!== 1;
-return '<article class="card'+(dd===0?' today':'')+'">'
+var enterCls = animate? ' enter': "";
+var urgentCls = (dd===0 && msLeft!== null && msLeft <= 3*3600*1000)? ' urgent3': "";
+var delay = animate? ' style="animation-delay:'+Math.min((idx||0)*45,360)+'ms"': "";
+return '<article class="card'+(dd===0?' today':'')+enterCls+urgentCls+'"'+delay+'>'
 + banner
 + '<div class="card-main">' + thumbHtml(it)
 + '<div class="card-body">'
@@ -691,7 +805,20 @@ return '<article class="card'+(dd===0?' today':'')+'">'
 + '<div class="foot"><span class="src">'+esc(it.src)+'</span>'+go+'</div>'
 + '</div></div></article>';
 }
-function render(){
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var firstRender = true, tickerKey = "";
+function countUp(el, target){
+if(REDUCED || target === 0){ el.textContent = target; return; }
+var t0 = null;
+function step(ts){
+if(!t0) t0 = ts;
+var p = Math.min((ts-t0)/650, 1), e = 1-Math.pow(1-p,3);
+el.textContent = Math.round(target*e);
+if(p < 1) requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+}
+function render(animate){
 var now = new Date();
 var items = visibleItems(now).slice().sort(function(a,b){
 var da = a.deadline? new Date(a.deadline): new Date(8640000000000000);
@@ -700,6 +827,34 @@ return da - db;
 });
 document.getElementById("totalCount").textContent =
 ITEMS.filter(function(it){return!it.deadline || new Date(it.deadline) > now;}).length;
+
+/* 本日締切ティッカー：内容が変わった時だけ作り直す（毎分の再描画で流し直さない） */
+var todayItems = ITEMS.filter(function(it){
+return it.deadline && new Date(it.deadline) > now && deadlineDayDiff(it, now) === 0;
+}).sort(function(a,b){ return new Date(a.deadline) - new Date(b.deadline); });
+var tKey = todayItems.map(function(it){ return it.title+"@"+it.deadline; }).join("|");
+if(tKey !== tickerKey){
+tickerKey = tKey;
+var tickerEl = document.getElementById("ticker");
+if(!todayItems.length){ tickerEl.className = "ticker"; tickerEl.innerHTML = ""; }
+else{
+var hmFmt = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",
+hour:"2-digit",minute:"2-digit",hour12:false});
+var tItems = todayItems.map(function(it){
+return '<span class="titem"><b>'+esc(hmFmt.format(new Date(it.deadline)))+'締切</b>'
++ esc(it.title)+'</span>';
+}).join("");
+var chars = todayItems.reduce(function(s,it){ return s + it.title.length + 14; }, 0);
+var dur = Math.max(16, Math.round(chars*0.42));
+tickerEl.className = "ticker show";
+tickerEl.innerHTML = '<span class="tlabel"><i aria-hidden="true"></i>本日締切 '
++ todayItems.length + '件</span>'
++ '<span class="tview"><span class="ttrack" style="animation-duration:'+dur+'s">'
++ '<span style="display:inline-flex">'+tItems+'</span>'
++ '<span style="display:inline-flex" aria-hidden="true">'+tItems+'</span>'
++ '</span></span>';
+}
+}
 
 /* summary tiles */
 var liveAll = ITEMS.filter(function(it){return!it.deadline || new Date(it.deadline) > now;});
@@ -714,17 +869,25 @@ var tiles = [
 {id:"week", cls:"", num:liveAll.filter(function(it){var d=deadlineDayDiff(it,now);return d!==null && d<=7;}).length, cap:"7日以内に締切"}
 ];
 var sumEl = document.getElementById("summary");
-sumEl.innerHTML = tiles.map(function(t){
-return '<button type="button" class="'+t.cls+'" data-deadline="'+t.id+'" aria-pressed="'
-+ (state.deadline===t.id) + '"><span class="num">'+t.num+'</span>'
+sumEl.innerHTML = tiles.map(function(t, i){
+return '<button type="button" class="'+t.cls+(firstRender?' pop':'')+'" data-deadline="'+t.id
++ '" aria-pressed="' + (state.deadline===t.id) + '"'
++ (firstRender? ' style="animation-delay:'+(i*70)+'ms"': "")
++ '><span class="num" data-num="'+t.num+'">'+(firstRender? "0": t.num)+'</span>'
 + '<span class="cap">'+esc(t.cap)+'</span></button>';
 }).join("");
+if(firstRender){
+Array.prototype.forEach.call(sumEl.querySelectorAll(".num"), function(el){
+countUp(el, +el.getAttribute("data-num"));
+});
+}
 Array.prototype.forEach.call(sumEl.querySelectorAll("button"), function(b){
 b.addEventListener("click", function(){
 var v = b.getAttribute("data-deadline");
 state.deadline = (v!== "all" && state.deadline===v)? "all": v;
-render();
-document.getElementById("list").scrollIntoView({behavior:"smooth", block:"start"});
+render(true);
+document.getElementById("list").scrollIntoView(
+{behavior: REDUCED? "auto": "smooth", block:"start"});
 });
 });
 
@@ -742,7 +905,7 @@ Array.prototype.forEach.call(tabsEl.querySelectorAll("button"), function(b){
 b.addEventListener("click", function(){
 state.genre = b.getAttribute("data-genre");
 if(state.genre!== "card") state.sub = "all";
-render();
+render(true);
 });
 });
 
@@ -753,7 +916,7 @@ return '<button type="button" data-sub="'+s.id+'" aria-pressed="'+(state.sub===s
 + esc(s.label) + '</button>';
 }).join("");
 Array.prototype.forEach.call(subEl.querySelectorAll("button"), function(b){
-b.addEventListener("click", function(){ state.sub = b.getAttribute("data-sub"); render();});
+b.addEventListener("click", function(){ state.sub = b.getAttribute("data-sub"); render(true);});
 });
 
 /* region chips: counts reflect the current genre/sub selection */
@@ -779,10 +942,13 @@ return '<button type="button" data-area="'+esc(o.id)+'" aria-pressed="'+(state.a
 + esc(o.label) + '<span class="n">'+o.n+'</span></button>';
 }).join("");
 Array.prototype.forEach.call(areasEl.querySelectorAll("button"), function(b){
-b.addEventListener("click", function(){ state.area = b.getAttribute("data-area"); render();});
+b.addEventListener("click", function(){ state.area = b.getAttribute("data-area"); render(true);});
 });
 
 var list = document.getElementById("list");
+if(animate && !REDUCED){
+list.classList.remove("crossfade"); void list.offsetWidth; list.classList.add("crossfade");
+}
 if(items.length === 0){
 var msg = (state.deadline==="today" && state.genre==="all" && state.area==="all" && !state.q)
 ? "<strong>本日締切の抽選はありません。</strong>明日以降の締切は、上のタイルやジャンルタブからご確認ください。"
@@ -791,7 +957,8 @@ var msg = (state.deadline==="today" && state.genre==="all" && state.area==="all"
 : (state.genre==="card" && state.sub==="yugioh" && state.area==="all" && !state.q)
 ? "<strong>遊戯王は現在、公式リンクで案内できる受付中の抽選がありません。</strong>店頭QRでのみ応募できる抽選は、公式ページで確認でき次第ここに追加します。"
 : "<strong>該当する抽選はありません。</strong>締切を過ぎた抽選は表示されません。ジャンルと地域の組み合わせを変えてお試しください。";
-list.innerHTML = '<div class="empty" style="margin-top:20px">'+msg+'</div>';
+list.innerHTML = '<div class="empty'+(animate?' pop':'')+'" style="margin-top:20px">'+msg+'</div>';
+firstRender = false;
 return;
 }
 var groups = [
@@ -801,20 +968,33 @@ var groups = [
 {id:"later", label:"それ以降に締切", cls:""},
 {id:"wait", label:"次回受付待ち・常時案内", cls:""}
 ];
+var cardIdx = 0;
 list.innerHTML = groups.map(function(g){
 var gi = items.filter(function(it){return groupOf(it, now)===g.id;});
 if(!gi.length) return "";
 return '<section class="group"><div class="group-head '+g.cls+'"><h2>'+g.label+'</h2>'
-+ (g.badge? '<span class="badge">'+g.badge+'</span>': "")
++ (g.badge? '<span class="badge'+(animate?' pop':'')+'">'+g.badge+'</span>': "")
 + '<span class="count">'+gi.length+'件</span><span class="bar"></span></div>'
-+ '<div class="cards">'+gi.map(function(it){return cardHtml(it, now);}).join("")+'</div></section>';
++ '<div class="cards">'+gi.map(function(it){
+return cardHtml(it, now, cardIdx++, animate);
+}).join("")+'</div></section>';
 }).join("");
+firstRender = false;
 }
 document.getElementById("q").addEventListener("input", function(e){
-state.q = e.target.value.trim(); render();
+state.q = e.target.value.trim(); render(false);
 });
-render();
-setInterval(render, 60000);
+document.getElementById("ticker").addEventListener("click", function(){
+state.deadline = "today"; render(true);
+document.getElementById("list").scrollIntoView(
+{behavior: REDUCED? "auto": "smooth", block:"start"});
+});
+var controlsEl = document.querySelector(".controls");
+window.addEventListener("scroll", function(){
+controlsEl.classList.toggle("scrolled", window.scrollY > 8);
+}, {passive:true});
+render(true);
+setInterval(function(){ render(false); }, 60000);
 </script>
 </body>
 </html>
